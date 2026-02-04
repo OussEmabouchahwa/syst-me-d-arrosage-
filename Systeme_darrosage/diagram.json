@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "author": "Anonymous maker",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-relay-module", "id": "relay1", "top": 211.43, "left": 84.8, "attrs": {} },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 245.93,
+      "left": 264.55,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led1",
+      "top": 204.17,
+      "left": 321.83,
+      "attrs": { "color": "red", "flip": "1" }
+    },
+    { "type": "wokwi-potentiometer", "id": "pot2", "top": -145.3, "left": -96.2, "attrs": {} },
+    { "type": "wokwi-lcd1602", "id": "lcd1", "top": -127.63, "left": 164.99, "attrs": {} },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 203.49,
+      "left": 262.64,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht1",
+      "top": -172.5,
+      "left": -226.2,
+      "attrs": { "humidity": "0", "temperature": "80" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+    [ "relay1:VCC", "esp:VIN", "red", [ "h-92.98", "v-71.93" ] ],
+    [ "relay1:GND", "esp:GND.2", "black", [ "h-103.78", "v-91.43" ] ],
+    [ "esp:D18", "relay1:IN", "green", [ "h14.72", "v121.89", "h-43.2", "v48.6" ] ],
+    [ "r1:1", "relay1:NO", "red", [ "v0" ] ],
+    [ "esp:GND.1", "led1:C", "black", [ "h265.26", "v104.2", "h-18.47" ] ],
+    [ "led1:A", "r1:2", "green", [ "v0" ] ],
+    [ "esp:VIN", "pot2:VCC", "red", [ "h0" ] ],
+    [ "esp:GND.2", "pot2:GND", "black", [ "h0" ] ],
+    [ "pot2:SIG", "esp:D35", "green", [ "v0" ] ],
+    [ "esp:VIN", "relay1:COM", "red", [ "h-12.27", "v50.01", "h233.38", "v31.12" ] ],
+    [ "esp:GND.1", "lcd1:K", "black", [ "h0" ] ],
+    [ "esp:GND.1", "lcd1:VSS", "black", [ "h0" ] ],
+    [ "esp:GND.1", "lcd1:RW", "black", [ "h0" ] ],
+    [ "esp:D22", "lcd1:D7", "green", [ "h0" ] ],
+    [ "esp:D21", "lcd1:D6", "green", [ "h0" ] ],
+    [ "esp:D19", "lcd1:D5", "green", [ "h0" ] ],
+    [ "esp:D5", "lcd1:D4", "green", [ "h0" ] ],
+    [ "esp:VIN", "lcd1:VDD", "red", [ "h-12.83", "v50.21", "h226.25" ] ],
+    [ "lcd1:RS", "esp:D4", "green", [ "v0" ] ],
+    [ "lcd1:E", "esp:D15", "green", [ "v0" ] ],
+    [ "lcd1:A", "r2:2", "red", [ "v0" ] ],
+    [ "esp:VIN", "r2:1", "red", [ "h-12.96", "v50.37", "h275.68" ] ],
+    [ "dht1:VCC", "lcd1:VDD", "red", [ "v48", "h417.69" ] ],
+    [ "dht1:VCC", "esp:3V3", "red", [ "v48", "h297.6", "v168.1" ] ],
+    [ "esp:3V3", "lcd1:VDD", "red", [ "v-4.9", "h100.3" ] ],
+    [ "dht1:GND", "esp:GND.1", "black", [ "v57.6", "h192", "v149" ] ],
+    [ "dht1:SDA", "esp:D14", "green", [ "v115.2", "h124.9", "v62.4" ] ]
+  ],
+  "dependencies": {}
+}

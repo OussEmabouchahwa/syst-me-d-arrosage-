@@ -1,0 +1,119 @@
+#include <LiquidCrystal.h>
+#include <DHT.h>
+
+// Initialisation LCD (RS, E, D4, D5, D6, D7)
+LiquidCrystal lcd(4, 15, 5, 19, 21, 22);
+
+#define RELAY_PIN    18
+#define WLEVEL_PIN   35
+#define DHT_PIN      14
+
+// Seuils (Thresholds)
+#define MOIST_THRESHOLD 45 // Arroser si humidité < 45%
+#define WLVL_MIN_LIMIT  20 // Ne pas pomper si eau < 20%
+
+DHT dht(DHT_PIN, DHT22);
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("Systeme Irrigation Start");
+  
+  pinMode(RELAY_PIN, OUTPUT);
+  pinMode(WLEVEL_PIN, INPUT);
+  digitalWrite(RELAY_PIN, LOW); // S'assurer que la pompe est éteinte au départ
+
+  dht.begin();
+  
+  lcd.begin(16, 2);
+  lcd.clear();
+  lcd.setCursor(1,0);
+  lcd.print("Sys Irrigation");
+  lcd.setCursor(3,1);
+  lcd.print("Automatique");
+  delay(2000); 
+  lcd.clear();
+}
+
+bool p_state_pump = false; // Etat précédent
+bool state_pump = false;   // Etat actuel
+
+void loop() {
+  // 1. Lecture des Capteurs
+  int wlevel = analogRead(WLEVEL_PIN) * 100 / 4095;
+  float humidity = dht.readHumidity();
+  float temperature = dht.readTemperature();
+  
+  // Vérification des erreurs de lecture DHT
+  if (isnan(humidity) || isnan(temperature)) {
+    Serial.println("Erreur Capteur DHT!");
+    lcd.setCursor(0,0);
+    lcd.print("Err Capteur DHT");
+    return; // On quitte la boucle si le capteur plante
+  }
+
+  // 2. Logique de Contrôle (Le Cerveau)
+  // On allume la pompe SEULEMENT SI : C'est sec ET il y a de l'eau
+  if (humidity < MOIST_THRESHOLD && wlevel > WLVL_MIN_LIMIT) {
+      state_pump = true;
+  } else {
+      state_pump = false; 
+  }
+
+  // Sécurité absolue : Si réservoir vide, on force l'arrêt
+  if (wlevel <= WLVL_MIN_LIMIT) {
+    state_pump = false;
+  }
+
+  // 3. Activation du Relais (Seulement si l'état change pour éviter le bruit)
+  if (state_pump != p_state_pump) {
+    if (state_pump) {
+      digitalWrite(RELAY_PIN, HIGH);
+      Serial.println("Pompe: ACTIVEE");
+    } else {
+      digitalWrite(RELAY_PIN, LOW);
+      Serial.println("Pompe: DESACTIVEE");
+    }
+    p_state_pump = state_pump;
+  }
+  
+  // 4. Affichage LCD Optimisé
+  // Ligne 0 : "H:45%  NV:80% "
+  // Ligne 1 : "T:24C  P:ON   " ou "T:24C  R.VIDE "
+  
+  // --- Ligne 0 ---
+  lcd.setCursor(0,0);
+  lcd.print("H:");
+  lcd.print((int)humidity); // (int) enlève les virgules pour gagner de la place
+  lcd.print("% ");
+  
+  lcd.setCursor(7,0);
+  lcd.print("NV:");
+  lcd.print(wlevel);
+  lcd.print("%  "); // Espaces pour effacer les anciens chiffres
+
+  // --- Ligne 1 ---
+  lcd.setCursor(0,1);
+  lcd.print("T:");
+  lcd.print((int)temperature);
+  lcd.print("C ");
+
+  lcd.setCursor(7,1);
+  if (wlevel <= WLVL_MIN_LIMIT) {
+    lcd.print("R.VIDE!  "); // Priorité à l'alerte
+  } else {
+    lcd.print("P:");
+    if (state_pump) {
+      lcd.print("ON   ");
+    } else {
+      lcd.print("OFF  ");
+    }
+  }
+  
+  // 5. Moniteur Série (Debug)
+  Serial.print("H: "); Serial.print(humidity);
+  Serial.print("% | T: "); Serial.print(temperature);
+  Serial.print("C | Lvl: "); Serial.print(wlevel);
+  Serial.print("% | Pompe: "); Serial.println(state_pump ? "ON" : "OFF");
+  
+  delay(500); // Délai pour ne pas faire clignoter l'écran trop vite
+}
